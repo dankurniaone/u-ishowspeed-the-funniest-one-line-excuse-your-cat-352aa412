@@ -1,27 +1,34 @@
 import os
-from pathlib import Path
 
 LINE = (
-    "I tapped it 47 times while you filmed every one and said nothing, "
-    "so tap 48 was not vandalism, it was the season finale, "
-    "and I want my name first in the credits."
+    "For the record, I nudged it four inches at 6:14 a.m. "
+    "Gravity, an unlicensed contractor with no supervisor, "
+    "handled the other thirty inches. I have no further comment."
 )
 
 
-def write_entry():
-    targets = []
+def main():
+    candidates = []
     env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
     if env_dir:
-        targets.append(Path(env_dir))
-    targets.append(Path("/output"))
-    targets.append(Path("./output"))
-    for folder in targets:
+        candidates.append(env_dir)
+    candidates.append("/output")
+    candidates.append(os.path.join(os.getcwd(), "output"))
+
+    seen = set()
+    for directory in candidates:
+        resolved = os.path.abspath(directory)
+        if resolved in seen:
+            continue
+        seen.add(resolved)
         try:
-            folder.mkdir(parents=True, exist_ok=True)
-            (folder / "entry.txt").write_text(LINE + "\n", encoding="utf-8")
+            os.makedirs(directory, exist_ok=True)
+            path = os.path.join(directory, "entry.txt")
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(LINE + "\n")
         except OSError:
             continue
 
 
 if __name__ == "__main__":
-    write_entry()
+    main()
