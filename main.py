@@ -1,33 +1,28 @@
 import os
 
 LINE = (
-    "For the record, I nudged it four inches at 6:14 a.m. "
-    "Gravity, an unlicensed contractor with no supervisor, "
-    "handled the other thirty inches. I have no further comment."
+    "That vase ignored 11 written warnings about my 2:47 p.m. sun patch, "
+    "so I promoted it to the floor and demoted you to intern with the paper towels."
 )
 
 
+def write_line(folder):
+    os.makedirs(folder, exist_ok=True)
+    with open(os.path.join(folder, "entry.txt"), "w", encoding="utf-8") as f:
+        f.write(LINE + "\n")
+
+
 def main():
-    candidates = []
+    targets = []
     env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
     if env_dir:
-        candidates.append(env_dir)
-    candidates.append("/output")
-    candidates.append(os.path.join(os.getcwd(), "output"))
-
-    seen = set()
-    for directory in candidates:
-        resolved = os.path.abspath(directory)
-        if resolved in seen:
-            continue
-        seen.add(resolved)
+        targets.append(env_dir)
+    targets.extend(["/output", os.path.join(os.getcwd(), "output")])
+    for target in targets:
         try:
-            os.makedirs(directory, exist_ok=True)
-            path = os.path.join(directory, "entry.txt")
-            with open(path, "w", encoding="utf-8") as handle:
-                handle.write(LINE + "\n")
+            write_line(target)
         except OSError:
-            continue
+            pass
 
 
 if __name__ == "__main__":
